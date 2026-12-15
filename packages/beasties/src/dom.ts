@@ -424,6 +424,11 @@ function parseRelevantSelectors(sel: string): AttributeSelector[] | null {
 
     const token = tokenGroup[0]
     if (token?.type === 'attribute' && (token.name === 'class' || token.name === 'id')) {
+      // the caches hold whole class names and ids, so only `.a` / `[class~=a]` and `#a` / `[id=a]`
+      // can be answered from them; `[class^=icon-]` and friends need a real match
+      if (!(token.name === 'class' ? token.action === 'element' : token.action === 'equals')) {
+        return null
+      }
       relevantTokens.push(token)
     }
   }
