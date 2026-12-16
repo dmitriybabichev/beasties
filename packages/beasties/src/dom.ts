@@ -19,7 +19,7 @@ import type { AttributeSelector } from 'css-what'
 import type { AnyNode, ChildNode, Node, NodeWithChildren } from 'domhandler'
 import type { Logger } from './util'
 
-import { selectAll, selectOne } from 'css-select'
+import { is, selectAll, selectOne } from 'css-select'
 import { parse as selectorParser } from 'css-what'
 import render from 'dom-serializer'
 import { Element, isTag, Text } from 'domhandler'
@@ -406,6 +406,11 @@ function cachedQuerySelector(sel: string, node: Node) {
         return false
       }
     }
+    return true
+  }
+
+  // `selectOne` only looks at descendants, while the caches above include the container itself
+  if (isTag(node as AnyNode) && is(node as Element, sel, selectOptions)) {
     return true
   }
 

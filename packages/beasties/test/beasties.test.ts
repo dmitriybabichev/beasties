@@ -536,6 +536,26 @@ describe('beasties', () => {
     expect(result).not.toContain('missing')
   })
 
+  it('keeps rules with partial class and id attribute selectors that match the container itself', async () => {
+    const beasties = new Beasties({ reduceInlineStyles: false, path: '/' })
+    beasties.readFile = () => trim`
+      [class="hero"] { color: red; }
+      [class^="he"] { color: green; }
+      [id^="ro"] { color: blue; }
+      [class^="missing"] { color: black; }
+    `
+    const result = await beasties.process(trim`
+      <html class="hero" id="root">
+        <head><link rel="stylesheet" href="/style.css"></head>
+        <body><p>Hello</p></body>
+      </html>
+    `)
+    expect(result).toContain('[class="hero"]{color:red}')
+    expect(result).toContain('[class^="he"]{color:green}')
+    expect(result).toContain('[id^="ro"]{color:blue}')
+    expect(result).not.toContain('missing')
+  })
+
   it('works with at-rules (@layer)', async () => {
     const logger: Logger = {
       warn: () => {},
